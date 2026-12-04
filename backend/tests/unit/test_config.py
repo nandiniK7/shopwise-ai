@@ -39,8 +39,20 @@ def test_database_url_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_database_url_must_use_psycopg_driver() -> None:
-    with pytest.raises(ValidationError, match="postgresql\\+psycopg://"):
+    with pytest.raises(ValidationError, match="PostgreSQL with the psycopg driver"):
         make_settings(database_url="sqlite:///shopwise.db")
+
+
+@pytest.mark.parametrize(
+    ("input_url", "expected_url"),
+    [
+        ("postgresql://user:secret@host/db", "postgresql+psycopg://user:secret@host/db"),
+        ("postgres://user:secret@host/db", "postgresql+psycopg://user:secret@host/db"),
+    ],
+)
+def test_standard_managed_postgres_urls_use_psycopg(input_url: str, expected_url: str) -> None:
+    settings = make_settings(database_url=input_url)
+    assert settings.database_url.get_secret_value() == expected_url
 
 
 def test_database_url_is_secret_in_repr() -> None:
