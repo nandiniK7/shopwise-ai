@@ -1,0 +1,6 @@
+.next
+node_modules
+src/types/api.generated.ts
+package-lock.json
+playwright-report
+test-results

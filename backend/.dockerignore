@@ -1,0 +1,16 @@
+# Keep the build context to what the image needs. Secrets never enter it.
+.env
+.env.*
+**/.env
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+tests
+*.log

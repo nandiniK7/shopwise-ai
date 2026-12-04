@@ -1,0 +1,22 @@
+{
+  "categories": [
+    {"slug": "staples", "name": "Staples", "parent": null},
+    {"slug": "fresh", "name": "Fresh & Dairy", "parent": null},
+    {"slug": "snacks-beverages", "name": "Snacks, Beverages & Packaged Food", "parent": null},
+    {"slug": "home-personal-care", "name": "Household & Personal Care", "parent": null},
+    {"slug": "flours-grains", "name": "Flours & Grains", "parent": "staples"},
+    {"slug": "pulses", "name": "Dals & Pulses", "parent": "staples"},
+    {"slug": "edible-oils", "name": "Edible Oils & Ghee", "parent": "staples"},
+    {"slug": "spices", "name": "Salt & Spices", "parent": "staples"},
+    {"slug": "sugar-sweeteners", "name": "Sugar & Sweeteners", "parent": "staples"},
+    {"slug": "dairy", "name": "Dairy", "parent": "fresh"},
+    {"slug": "fruits-vegetables", "name": "Fruits & Vegetables", "parent": "fresh"},
+    {"slug": "eggs-meat", "name": "Eggs & Meat", "parent": "fresh"},
+    {"slug": "bakery", "name": "Bakery", "parent": "fresh"},
+    {"slug": "beverages", "name": "Tea, Coffee & Beverages", "parent": "snacks-beverages"},
+    {"slug": "snacks", "name": "Biscuits & Snacks", "parent": "snacks-beverages"},
+    {"slug": "packaged-food", "name": "Packaged Food", "parent": "snacks-beverages"},
+    {"slug": "household", "name": "Household Cleaning", "parent": "home-personal-care"},
+    {"slug": "personal-care", "name": "Personal Care", "parent": "home-personal-care"}
+  ]
+}

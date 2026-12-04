@@ -1,0 +1,19 @@
+# TLS termination in front of the Next.js server (docker-compose.prod.yml, profile "proxy").
+# SITE_ADDRESS: your domain (automatic Let's Encrypt certificate; DNS must point here)
+# or "localhost" (Caddy's internal CA; browsers warn unless you trust it).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Caddy sets X-Forwarded-For to the real client address (incoming values from
+	# untrusted clients are replaced, not appended) and X-Forwarded-Proto: https.
+	reverse_proxy frontend:3000
+
+	# Security headers come from the application (next.config.ts, FastAPI);
+	# only hide the server banner here.
+	header -Server
+
+	log {
+		output stdout
+		format json
+	}
+}

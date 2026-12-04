@@ -1,0 +1,13 @@
+# Keep the build context small and free of secrets / local artefacts.
+.env
+.env.*
+!.env.example
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+blob-report
+*.tsbuildinfo
+npm-debug.log*

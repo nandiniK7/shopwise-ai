@@ -1,0 +1,336 @@
+{
+  "brands": [
+    {
+      "name": "Aashirvaad",
+      "aliases": [
+        "aashirvad",
+        "aashirwad",
+        "ashirvaad",
+        "ashirvad",
+        "ashirwad"
+      ]
+    },
+    {
+      "name": "Tata Sampann",
+      "aliases": []
+    },
+    {
+      "name": "Tata Tea",
+      "aliases": []
+    },
+    {
+      "name": "Tata",
+      "aliases": []
+    },
+    {
+      "name": "Amul",
+      "aliases": []
+    },
+    {
+      "name": "Mother Dairy",
+      "aliases": []
+    },
+    {
+      "name": "Nandini",
+      "aliases": []
+    },
+    {
+      "name": "Aavin",
+      "aliases": []
+    },
+    {
+      "name": "Heritage",
+      "aliases": []
+    },
+    {
+      "name": "Fortune",
+      "aliases": []
+    },
+    {
+      "name": "Saffola",
+      "aliases": []
+    },
+    {
+      "name": "Dhara",
+      "aliases": []
+    },
+    {
+      "name": "Sundrop",
+      "aliases": []
+    },
+    {
+      "name": "Freedom",
+      "aliases": []
+    },
+    {
+      "name": "Gemini",
+      "aliases": []
+    },
+    {
+      "name": "Patanjali",
+      "aliases": []
+    },
+    {
+      "name": "Britannia",
+      "aliases": []
+    },
+    {
+      "name": "Parle",
+      "aliases": []
+    },
+    {
+      "name": "Sunfeast",
+      "aliases": []
+    },
+    {
+      "name": "Haldiram's",
+      "aliases": [
+        "haldiram",
+        "haldirams"
+      ]
+    },
+    {
+      "name": "Bikaji",
+      "aliases": []
+    },
+    {
+      "name": "MDH",
+      "aliases": []
+    },
+    {
+      "name": "Everest",
+      "aliases": []
+    },
+    {
+      "name": "MTR",
+      "aliases": []
+    },
+    {
+      "name": "Maggi",
+      "aliases": []
+    },
+    {
+      "name": "Nestlé",
+      "aliases": [
+        "nestle"
+      ]
+    },
+    {
+      "name": "Kissan",
+      "aliases": []
+    },
+    {
+      "name": "Kellogg's",
+      "aliases": [
+        "kellogg",
+        "kelloggs"
+      ]
+    },
+    {
+      "name": "Quaker",
+      "aliases": []
+    },
+    {
+      "name": "Bru",
+      "aliases": []
+    },
+    {
+      "name": "Nescafé",
+      "aliases": [
+        "nescafe"
+      ]
+    },
+    {
+      "name": "Red Label",
+      "aliases": []
+    },
+    {
+      "name": "Taj Mahal",
+      "aliases": []
+    },
+    {
+      "name": "Brooke Bond",
+      "aliases": []
+    },
+    {
+      "name": "Lipton",
+      "aliases": []
+    },
+    {
+      "name": "India Gate",
+      "aliases": []
+    },
+    {
+      "name": "Daawat",
+      "aliases": [
+        "dawat"
+      ]
+    },
+    {
+      "name": "Kohinoor",
+      "aliases": []
+    },
+    {
+      "name": "Pillsbury",
+      "aliases": []
+    },
+    {
+      "name": "Rajdhani",
+      "aliases": []
+    },
+    {
+      "name": "Fresho",
+      "aliases": []
+    },
+    {
+      "name": "24 Mantra",
+      "aliases": []
+    },
+    {
+      "name": "Organic Tattva",
+      "aliases": []
+    },
+    {
+      "name": "Cadbury",
+      "aliases": []
+    },
+    {
+      "name": "Lay's",
+      "aliases": [
+        "lays"
+      ]
+    },
+    {
+      "name": "Kurkure",
+      "aliases": []
+    },
+    {
+      "name": "Paper Boat",
+      "aliases": []
+    },
+    {
+      "name": "Del Monte",
+      "aliases": []
+    },
+    {
+      "name": "Surf Excel",
+      "aliases": []
+    },
+    {
+      "name": "Ariel",
+      "aliases": []
+    },
+    {
+      "name": "Tide",
+      "aliases": []
+    },
+    {
+      "name": "Rin",
+      "aliases": []
+    },
+    {
+      "name": "Ghadi",
+      "aliases": []
+    },
+    {
+      "name": "Nirma",
+      "aliases": []
+    },
+    {
+      "name": "Vim",
+      "aliases": []
+    },
+    {
+      "name": "Pril",
+      "aliases": []
+    },
+    {
+      "name": "Exo",
+      "aliases": []
+    },
+    {
+      "name": "Lizol",
+      "aliases": []
+    },
+    {
+      "name": "Harpic",
+      "aliases": []
+    },
+    {
+      "name": "Colin",
+      "aliases": []
+    },
+    {
+      "name": "Dettol",
+      "aliases": []
+    },
+    {
+      "name": "Savlon",
+      "aliases": []
+    },
+    {
+      "name": "Lifebuoy",
+      "aliases": []
+    },
+    {
+      "name": "Lux",
+      "aliases": []
+    },
+    {
+      "name": "Dove",
+      "aliases": []
+    },
+    {
+      "name": "Santoor",
+      "aliases": []
+    },
+    {
+      "name": "Colgate",
+      "aliases": []
+    },
+    {
+      "name": "Pepsodent",
+      "aliases": []
+    },
+    {
+      "name": "Close-Up",
+      "aliases": [
+        "close up",
+        "closeup"
+      ]
+    },
+    {
+      "name": "Sensodyne",
+      "aliases": []
+    },
+    {
+      "name": "Parachute",
+      "aliases": []
+    },
+    {
+      "name": "Dabur",
+      "aliases": []
+    },
+    {
+      "name": "Himalaya",
+      "aliases": []
+    },
+    {
+      "name": "Good Knight",
+      "aliases": [
+        "goodknight"
+      ]
+    },
+    {
+      "name": "Odonil",
+      "aliases": []
+    },
+    {
+      "name": "Scotch-Brite",
+      "aliases": [
+        "scotch brite",
+        "scotchbrite"
+      ]
+    }
+  ]
+}

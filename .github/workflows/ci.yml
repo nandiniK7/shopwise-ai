@@ -1,0 +1,249 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, audit, migrations, tests on PostgreSQL 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: shopwise
+          # CI-only throwaway credential for an ephemeral container; not a real secret.
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: shopwise_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shopwise -d shopwise_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://shopwise:ci-only-password@localhost:5432/shopwise_test
+      TEST_DATABASE_URL: postgresql+psycopg://shopwise:ci-only-password@localhost:5432/shopwise_test
+      # Database tests must FAIL (not skip) if PostgreSQL is unreachable.
+      REQUIRE_DB: "1"
+      # Tesseract is installed below, so OCR tests must run, not skip.
+      REQUIRE_OCR: "1"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install Tesseract OCR (real-OCR tests and accuracy report run in CI)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+
+      - name: Install dependencies (from lock file)
+        run: uv sync --locked --python 3.12
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Dependency audit (known vulnerabilities in locked packages)
+        run: |
+          uv export --frozen --no-hashes --no-emit-project > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit --progress-spinner off -r "$RUNNER_TEMP/requirements.txt"
+
+      - name: Migrations on an empty database (upgrade, full downgrade, upgrade)
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+      - name: Run tests (PostgreSQL required)
+        run: uv run pytest
+
+      - name: OCR accuracy on the fixture set (printed to the log)
+        run: uv run python -m tests.fixtures.ocr.evaluate --stdout
+
+      - name: Enforce domain coverage >= 95%
+        run: uv run coverage report --include="app/domain/*" --fail-under=95
+
+  frontend:
+    name: Frontend (lint, types, unit tests, audit, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies (from lock file)
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Prettier check
+        run: npm run format:check
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Unit and component tests
+        run: npm test
+
+      - name: Dependency audit (runtime dependencies; fail on high or critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Production build
+        run: npm run build
+
+  e2e:
+    name: End-to-end (Playwright on the real API + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [backend, frontend]
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: shopwise
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: shopwise
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shopwise -d shopwise"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://shopwise:ci-only-password@localhost:5432/shopwise
+      JWT_SECRET_KEY: ci-only-jwt-secret-for-ephemeral-e2e-runs-0123456789
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Backend dependencies, migrations and demo catalogue
+        working-directory: backend
+        run: |
+          uv sync --locked --python 3.12
+          uv run alembic upgrade head
+          uv run python -m app.maintenance seed-catalogue
+
+      - name: Start the API (test server with stand-in OCR and raised rate limits)
+        working-directory: backend
+        run: |
+          nohup uv run python -m tests.e2e_server > "$RUNNER_TEMP/api.log" 2>&1 &
+          timeout 60 bash -c 'until curl -sf http://127.0.0.1:8000/api/v1/health; do sleep 1; done'
+
+      - name: Build and start the frontend (production build)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          nohup npm start > "$RUNNER_TEMP/web.log" 2>&1 &
+          timeout 60 bash -c 'until curl -sf -o /dev/null http://localhost:3000/login; do sleep 1; done'
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        working-directory: frontend
+        run: npx playwright test
+
+      - name: Upload traces and server logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            frontend/test-results
+            ${{ runner.temp }}/api.log
+            ${{ runner.temp }}/web.log
+          retention-days: 7
+
+  images:
+    name: Production images (build only, never pushed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [backend, frontend]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build the API image
+        run: docker build -t shopwise-api:ci ./backend
+
+      - name: Build the web image
+        run: docker build --build-arg BACKEND_URL=http://backend:8000 -t shopwise-web:ci ./frontend
+
+      - name: The images run as non-root users
+        run: |
+          test "$(docker run --rm --entrypoint id shopwise-api:ci -u)" != "0"
+          test "$(docker run --rm --entrypoint id shopwise-web:ci -u)" != "0"
+
+      - name: The API refuses to start in production with placeholder secrets
+        run: |
+          if docker run --rm -e APP_ENV=production \
+               -e DATABASE_URL=postgresql+psycopg://u:change-me@db:5432/x \
+               -e JWT_SECRET_KEY=replace-with-a-long-random-secret \
+               shopwise-api:ci python -c "from app.core.config import Settings; Settings()"; then
+            echo "expected a configuration error" && exit 1
+          fi

@@ -1,0 +1,77 @@
+[project]
+name = "shopwise-backend"
+version = "0.1.0"
+description = "ShopWise AI backend: FastAPI + PostgreSQL modular monolith."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
+    "email-validator>=2.2.0",
+    "fastapi>=0.163.1",
+    "pillow>=11.0",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "pyjwt>=2.10.1",
+    "python-multipart>=0.0.20",
+    "sqlalchemy>=2.1.8",
+    "uvicorn>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.5",
+]
+
+[tool.uv]
+# The backend is an application, not a library we publish: no build step needed.
+package = false
+
+# ---------------------------------------------------------------- Ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["alembic/versions/__init__.py"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort (import order)
+    "B",        # flake8-bugbear (likely bugs)
+    "UP",       # pyupgrade (modern syntax)
+    "S",        # flake8-bandit (security smells)
+    "SIM",      # simplifications
+    "RUF",      # ruff-specific rules
+]
+# "500 g × 2" is how pack sizes are written; the multiplication sign is intentional.
+# "–" (en dash) is a list marker people type; the parser must recognise it.
+allowed-confusables = ["×", "–"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is the pytest idiom; test fixtures use throwaway credentials.
+"tests/**" = ["S101", "S105", "S106"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=app --cov-report=term-missing"
+markers = [
+    "db: requires a reachable PostgreSQL test database (TEST_DATABASE_URL)",
+    "ocr: requires the Tesseract binary (skipped, never passed, when it is absent)",
+]
+filterwarnings = ["error::DeprecationWarning:app.*"]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

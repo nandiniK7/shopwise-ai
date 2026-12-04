@@ -1,0 +1,152 @@
+{
+  "description": "Synthetic OCR evaluation fixtures rendered from known text by generate.py. 'handwriting' fixtures use handwriting-style fonts, NOT real handwriting.",
+  "fixtures": [
+    {
+      "file": "printed-arial.png",
+      "category": "printed",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "Aashirvaad atta 5 kg\nTata salt 1 kg\nAmul milk 2 litre\ntoor dal 1 kg\nsugar 2 kg\nFortune oil 1 litre"
+    },
+    {
+      "file": "printed-times.png",
+      "category": "printed",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "basmati rice 5 kg\nmoong dal 500 g\nAmul butter 500 g\neggs 12\nonions 2 kg\ntomatoes 1 kg"
+    },
+    {
+      "file": "printed-calibri-bullets.png",
+      "category": "printed",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "- Surf Excel 1 kg\n- Vim bar 3\n- Colgate toothpaste 200 g\n- Dettol soap 4\n- Lizol 975 ml"
+    },
+    {
+      "file": "printed-consolas-small.png",
+      "category": "printed",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "besan 1 kg\npoha 500 g\njeera 100 g\nhaldi powder 200 g\nchana dal 1 kg"
+    },
+    {
+      "file": "receipt-courier.png",
+      "category": "receipt",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "FRESH MART  BILL\nAashirvaad Atta 5kg   245.00\nTata Salt 1kg      28.00\nAmul Milk 1L       66.00\nToor Dal 1kg      160.00\nTOTAL             499.00"
+    },
+    {
+      "file": "receipt-consolas-narrow.png",
+      "category": "receipt",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "KIRANA STORE\nSugar 2kg          90.00\nMoong Dal 500g     75.00\nFortune Oil 1L    155.00\nEggs 12            84.00\nTOTAL             404.00"
+    },
+    {
+      "file": "receipt-faded-thermal.png",
+      "category": "receipt",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "FRESH MART  BILL\nAashirvaad Atta 5kg   245.00\nTata Salt 1kg      28.00\nAmul Milk 1L       66.00\nToor Dal 1kg      160.00\nTOTAL             499.00"
+    },
+    {
+      "file": "screenshot-light.png",
+      "category": "screenshot",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "Shopping\nAashirvaad atta 5 kg\nTata salt 1 kg\nAmul milk 2 litre\ntoor dal 1 kg\nsugar 2 kg\nFortune oil 1 litre"
+    },
+    {
+      "file": "screenshot-dark.png",
+      "category": "screenshot",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "Shopping\nbasmati rice 5 kg\nmoong dal 500 g\nAmul butter 500 g\neggs 12\nonions 2 kg\ntomatoes 1 kg"
+    },
+    {
+      "file": "screenshot-chat.png",
+      "category": "screenshot",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "besan 1 kg\npoha 500 g\njeera 100 g\nhaldi powder 200 g\nchana dal 1 kg"
+    },
+    {
+      "file": "handwriting-neat-segoe-print.png",
+      "category": "handwriting_neat",
+      "script": "handwriting",
+      "synthetic": true,
+      "expected_text": "Aashirvaad atta 5 kg\nTata salt 1 kg\nAmul milk 2 litre\ntoor dal 1 kg\nsugar 2 kg\nFortune oil 1 litre"
+    },
+    {
+      "file": "handwriting-neat-ink-free.png",
+      "category": "handwriting_neat",
+      "script": "handwriting",
+      "synthetic": true,
+      "expected_text": "basmati rice 5 kg\nmoong dal 500 g\nAmul butter 500 g\neggs 12\nonions 2 kg\ntomatoes 1 kg"
+    },
+    {
+      "file": "handwriting-neat-lucida.png",
+      "category": "handwriting_neat",
+      "script": "handwriting",
+      "synthetic": true,
+      "expected_text": "besan 1 kg\npoha 500 g\njeera 100 g\nhaldi powder 200 g\nchana dal 1 kg"
+    },
+    {
+      "file": "handwriting-difficult-script.png",
+      "category": "handwriting_difficult",
+      "script": "handwriting",
+      "synthetic": true,
+      "expected_text": "Surf Excel 1 kg\nVim bar 3\nColgate toothpaste 200 g\nDettol soap 4\nLizol 975 ml"
+    },
+    {
+      "file": "handwriting-difficult-ink-free-blurred.jpg",
+      "category": "handwriting_difficult",
+      "script": "handwriting",
+      "synthetic": true,
+      "expected_text": "Aashirvaad atta 5 kg\nTata salt 1 kg\nAmul milk 2 litre\ntoor dal 1 kg\nsugar 2 kg\nFortune oil 1 litre"
+    },
+    {
+      "file": "rotated-7-degrees.png",
+      "category": "rotated",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "basmati rice 5 kg\nmoong dal 500 g\nAmul butter 500 g\neggs 12\nonions 2 kg\ntomatoes 1 kg"
+    },
+    {
+      "file": "rotated-exif-90.jpg",
+      "category": "rotated",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "Surf Excel 1 kg\nVim bar 3\nColgate toothpaste 200 g\nDettol soap 4\nLizol 975 ml"
+    },
+    {
+      "file": "low-contrast-grey.png",
+      "category": "low_contrast",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "besan 1 kg\npoha 500 g\njeera 100 g\nhaldi powder 200 g\nchana dal 1 kg"
+    },
+    {
+      "file": "low-contrast-yellow-paper.png",
+      "category": "low_contrast",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "Aashirvaad atta 5 kg\nTata salt 1 kg\nAmul milk 2 litre\ntoor dal 1 kg\nsugar 2 kg\nFortune oil 1 litre"
+    },
+    {
+      "file": "blurry-gaussian.png",
+      "category": "blurry",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "basmati rice 5 kg\nmoong dal 500 g\nAmul butter 500 g\neggs 12\nonions 2 kg\ntomatoes 1 kg"
+    },
+    {
+      "file": "blurry-noisy-jpeg.jpg",
+      "category": "blurry",
+      "script": "printed",
+      "synthetic": true,
+      "expected_text": "Surf Excel 1 kg\nVim bar 3\nColgate toothpaste 200 g\nDettol soap 4\nLizol 975 ml"
+    }
+  ]
+}

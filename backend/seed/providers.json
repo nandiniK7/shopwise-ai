@@ -1,0 +1,7 @@
+{
+  "providers": [
+    {"code": "demomart", "display_name": "DemoMart (demo)", "price_factor": "1.00"},
+    {"code": "samplebazaar", "display_name": "SampleBazaar (demo)", "price_factor": "0.97"},
+    {"code": "quickcartdemo", "display_name": "QuickCart Demo (demo)", "price_factor": "1.04"}
+  ]
+}
