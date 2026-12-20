@@ -29,7 +29,7 @@ async function registerAndSignIn(page: Page, name: string) {
 }
 
 async function createList(page: Page, name: string) {
-  await page.getByRole("link", { name: "My lists" }).first().click();
+  await page.getByRole("link", { name: "My lists", exact: true }).click();
   await page.getByRole("button", { name: "New list" }).click();
   const dialog = page.getByRole("dialog", { name: "New shopping list" });
   await dialog.getByLabel("Name").fill(name);
@@ -84,7 +84,7 @@ test("scan a list: upload, review, correct, exclude, save, reload, stay private"
   await expect(items.getByText("Atta", { exact: false }).first()).toBeVisible();
 
   // 6. History shows the scan, linked to the list.
-  await page.getByRole("link", { name: "My scans" }).first().click();
+  await page.getByRole("link", { name: "My scans", exact: true }).click();
   const entry = page.getByRole("link", { name: /printed-arial\.png/ });
   await expect(entry).toContainText("List: Weekly groceries");
   const scanUrl = await entry.getAttribute("href");
