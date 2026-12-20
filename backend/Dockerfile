@@ -60,4 +60,4 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
 # shutdown (in-flight requests finish, the DB pool is disposed in the lifespan).
 # One process: the rate limiter is in-memory (ADR-020); scale with replicas only
 # after moving it to a shared store.
-CMD ["python", "-m", "app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "app", "--host", "0.0.0.0"]
