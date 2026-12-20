@@ -1,0 +1,93 @@
+name: Production smoke
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    name: Production Compose over HTTPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_FILE: docker-compose.prod.yml:compose.smoke.yml
+      COMPOSE_PROFILES: proxy
+      SHOPWISE_ENV_FILE: .env.smoke
+      SITE_ADDRESS: localhost
+      HTTP_PORT: "8080"
+      HTTPS_PORT: "8443"
+      WEB_PORT: "3300"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure isolated disposable database and HTTPS origin
+        run: |
+          umask 077
+          jwt_secret=$(openssl rand -hex 48)
+          cat > .env.smoke <<EOF
+          APP_ENV=production
+          DEBUG=false
+          DATABASE_URL=postgresql+psycopg://shopwise:ci-only-smoke-password@db:5432/shopwise
+          JWT_SECRET_KEY=$jwt_secret
+          REFRESH_COOKIE_SECURE=true
+          CORS_ALLOWED_ORIGINS=https://localhost:8443
+          TRUSTED_PROXY_IPS=172.28.0.0/16
+          EOF
+          cat > compose.smoke.yml <<'EOF'
+          services:
+            db:
+              image: postgres:17
+              environment:
+                POSTGRES_USER: shopwise
+                POSTGRES_PASSWORD: ci-only-smoke-password
+                POSTGRES_DB: shopwise
+              networks: [internal]
+              healthcheck:
+                test: ["CMD", "pg_isready", "-U", "shopwise", "-d", "shopwise"]
+                interval: 3s
+                timeout: 5s
+                retries: 20
+          EOF
+          docker compose config --quiet
+      - name: Build production images
+        run: docker compose build backend frontend
+      - name: Migrate and seed the disposable database
+        run: |
+          docker compose up -d --wait --wait-timeout 120 db
+          docker compose run --rm --no-deps migrate
+          docker compose run --rm --no-deps migrate python -m app.maintenance seed-catalogue
+      - name: Start production services
+        run: docker compose up -d --wait --wait-timeout 120 backend frontend proxy
+      - name: Verify HTTPS, health, authentication guard and security headers
+        shell: bash
+        run: |
+          ca="$RUNNER_TEMP/shopwise-ca.crt"
+          # Trust only the ephemeral Caddy local CA; do not disable TLS verification.
+          for attempt in {1..30}; do
+            if docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt > "$ca" 2>/dev/null && test -s "$ca"; then
+              break
+            fi
+            sleep 2
+          done
+          test -s "$ca"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --cacert "$ca" https://localhost:8443/api/v1/health | jq -e '.ocr_engine != null and .ocr_engine != "unavailable"'
+          curl --fail --silent --show-error --cacert "$ca" -D "$RUNNER_TEMP/shopwise-headers" -o /dev/null https://localhost:8443/login
+          grep -qi '^strict-transport-security:' "$RUNNER_TEMP/shopwise-headers"
+          grep -qi '^content-security-policy:' "$RUNNER_TEMP/shopwise-headers"
+          status=$(curl --silent --show-error --cacert "$ca" -o /dev/null -w '%{http_code}' https://localhost:8443/api/v1/lists)
+          test "$status" = 401
+      - name: Container diagnostics on failure
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color --tail 100 || true
+      - name: Tear down CI-only containers and volumes
+        if: always()
+        run: |
+          if test -f compose.smoke.yml && test -f .env.smoke; then
+            docker compose down --volumes --remove-orphans
+          fi
