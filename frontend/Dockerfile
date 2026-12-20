@@ -24,7 +24,8 @@ ENV BACKEND_URL=${BACKEND_URL} \
     NODE_ENV=production
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# Git does not track empty directories; ensure COPY works even with no public assets.
+RUN mkdir -p public && npm run build
 
 # ---------------------------------------------------------------- runtime
 FROM ${NODE_IMAGE} AS runtime
