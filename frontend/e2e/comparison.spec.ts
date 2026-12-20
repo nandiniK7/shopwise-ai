@@ -39,7 +39,7 @@ test("compare prices, choose offers, budget, reload, and keep it private", async
   await registerAndSignIn(page, "Kavya");
 
   // A list with four items, added by pasting text, then matched.
-  await page.getByRole("link", { name: "My lists" }).click();
+  await page.getByRole("link", { name: "My lists", exact: true }).click();
   await page.getByRole("button", { name: "New list" }).click();
   const create = page.getByRole("dialog", { name: "New shopping list" });
   await create.getByLabel("Name").fill("Comparison run");

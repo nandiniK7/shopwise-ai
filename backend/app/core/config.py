@@ -111,9 +111,16 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _validate_database_url(cls, value: SecretStr) -> SecretStr:
+        raw_url = value.get_secret_value()
+        if raw_url.startswith("postgres://"):
+            raw_url = "postgresql://" + raw_url.removeprefix("postgres://")
+        if raw_url.startswith("postgresql://"):
+            # Managed PostgreSQL services such as Neon supply the standard scheme;
+            # SQLAlchemy needs the explicit psycopg 3 driver name.
+            value = SecretStr("postgresql+psycopg://" + raw_url.removeprefix("postgresql://"))
         if not value.get_secret_value().startswith("postgresql+psycopg://"):
             # Only PostgreSQL via psycopg 3 is supported (ADR-003, ADR-004).
-            raise ValueError("DATABASE_URL must start with 'postgresql+psycopg://'")
+            raise ValueError("DATABASE_URL must use PostgreSQL with the psycopg driver")
         return value
 
     @field_validator("cors_allowed_origins", mode="before")

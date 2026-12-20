@@ -28,7 +28,7 @@ test("match a list to catalogue products, choose offers, and keep them after rel
   await registerAndSignIn(page, "Meera");
 
   // Create a list and add items by pasting text.
-  await page.getByRole("link", { name: "My lists" }).click();
+  await page.getByRole("link", { name: "My lists", exact: true }).click();
   await page.getByRole("button", { name: "New list" }).click();
   const create = page.getByRole("dialog", { name: "New shopping list" });
   await create.getByLabel("Name").fill("Matching run");
@@ -110,7 +110,7 @@ test("match a list to catalogue products, choose offers, and keep them after rel
 
 test("search the demo catalogue with a misspelling and open a product", async ({ page }) => {
   await registerAndSignIn(page, "Ravi");
-  await page.getByRole("link", { name: "Products" }).click();
+  await page.getByRole("link", { name: "Products", exact: true }).click();
   await expect(page).toHaveURL(/\/products$/);
   await expect(visibleText(page, /the shops are fictional/i)).toBeVisible();
 

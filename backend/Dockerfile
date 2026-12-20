@@ -54,10 +54,10 @@ EXPOSE 8000
 
 # /api/v1/health answers 200 when the database is reachable, 503 otherwise.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-    CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4).status == 200 else 1)"]
+    CMD ["python", "-c", "import os, sys, urllib.request; port = os.getenv('PORT', '8000'); sys.exit(0 if urllib.request.urlopen(f'http://127.0.0.1:{port}/api/v1/health', timeout=4).status == 200 else 1)"]
 
 # Exec form: uvicorn is PID 1 and receives SIGTERM directly for a graceful
 # shutdown (in-flight requests finish, the DB pool is disposed in the lifespan).
 # One process: the rate limiter is in-memory (ADR-020); scale with replicas only
 # after moving it to a shared store.
-CMD ["python", "-m", "app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "app", "--host", "0.0.0.0"]

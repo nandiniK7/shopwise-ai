@@ -1,0 +1,41 @@
+name: Manual database migration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Apply Alembic migrations
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --locked --python 3.12 --no-dev
+
+      - name: Apply pending migrations
+        working-directory: backend
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add the production DATABASE_URL as a GitHub Actions secret before running migrations."
+            exit 1
+          fi
+          uv run alembic upgrade head

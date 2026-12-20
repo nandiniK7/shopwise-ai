@@ -26,7 +26,7 @@ test("create a list, paste and review items, save, reload, and keep it private",
   await registerAndSignIn(page, "Asha");
 
   // Create a list with a budget.
-  await page.getByRole("link", { name: "My lists" }).click();
+  await page.getByRole("link", { name: "My lists", exact: true }).click();
   await expect(visibleText(page, "No shopping lists yet")).toBeVisible();
   await page.getByRole("button", { name: "New list" }).click();
   const create = page.getByRole("dialog", { name: "New shopping list" });
@@ -77,7 +77,7 @@ test("create a list, paste and review items, save, reload, and keep it private",
   await registerAndSignIn(otherPage, "Ravi");
   await otherPage.goto(listUrl);
   await expect(visibleText(otherPage, "List not found")).toBeVisible();
-  await otherPage.getByRole("link", { name: "My lists" }).first().click();
+  await otherPage.getByRole("link", { name: "My lists", exact: true }).click();
   await expect(visibleText(otherPage, "No shopping lists yet")).toBeVisible();
   await otherContext.close();
 });
