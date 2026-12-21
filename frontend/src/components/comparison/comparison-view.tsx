@@ -19,6 +19,7 @@ import { formatMoney } from "@/lib/format";
 import { CheapestCombination, ProviderBaskets } from "./baskets";
 import { BudgetPanel } from "./budget-panel";
 import { ItemComparisonCard } from "./item-comparison-card";
+import { SmartBasketPlanner } from "./smart-basket-planner";
 
 function ComparisonSkeleton() {
   return (
@@ -179,6 +180,7 @@ export function ComparisonView() {
         <>
           <Overview comparison={data} />
           <BudgetPanel key={data.budget.budget ?? "none"} listId={listId} budget={data.budget} />
+          {!isPlaceholderData ? <SmartBasketPlanner comparison={data} /> : null}
           <section aria-labelledby="items-heading" className="space-y-3">
             <h2 id="items-heading" className="text-lg font-semibold">
               Items
