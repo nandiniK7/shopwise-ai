@@ -2,11 +2,21 @@
 
 > An intelligent shopping assistant: turn a typed or photographed shopping list into matched products, compare offers by **unit price**, see clearly-labelled **alternatives**, and stay within a **budget**.
 
-**Status:** Sprints 1–6 implemented: backend foundation, authentication, frontend + auth UI, shopping lists with the rule-based text parser (`rules-v1`), OCR (scan a photo → review → save), the demo product catalogue with explainable `rules-v1` matching (search, ranked matches, alternatives, offer selection), and price comparison with budgets (packs and surplus, unit prices, single-shop baskets, the cheapest cross-shop combination, budget status). Hardening and deployment (Sprint 8) are next.
+**Status:** Deployed MVP with authentication, persistent shopping lists, rule-based parsing and matching, OCR with a review step, a seeded demo catalogue, price comparisons, budgets and the Smart Basket Planner. GitHub CI and production smoke tests passed for the [planner release](https://github.com/nandiniK7/shopwise-ai/pull/4). Public signup, item persistence, product matching, saved offers and planner behavior were verified; live photo upload still needs an end-to-end check.
+
+**[Try the live demo →](https://shopwise-ai-two.vercel.app)** — create a free account, add a shopping list, and open Compare prices to explore the Smart Basket Planner.
+
+| Deployment layer | Platform |
+|---|---|
+| Frontend | Vercel (Hobby) |
+| Backend API | Render (Free) |
+| PostgreSQL | Neon (Free) |
+
+The deployed catalogue uses fictional shops and illustrative prices. The free-tier backend may take a moment to wake up.
 
 ---
 
-## What it will do (MVP)
+## What it does (MVP)
 
 1. **Create shopping lists**: type items, paste free text, or upload a photo of a list.
 2. **Extract text with OCR** (Tesseract): the original OCR text is always kept, and you review and correct every item before saving. Handwriting recognition is best-effort only.
@@ -14,7 +24,8 @@
 4. **Match items to products** in a catalogue, with explainable reasons (name, brand, category, quantity, unit) and a clear split between **exact matches** and **alternatives**.
 5. **Compare offers by normalized unit price** (₹/kg, ₹/litre, ₹/piece). Products measured in different ways (for example, by weight and by volume) are never compared with each other.
 6. **Track a budget**: total cost, remaining budget, cost per item, and possible savings.
-7. **Open product pages** on the provider's site. ShopWise never touches third-party carts or checkout.
+7. **Plan a smart basket**: enter estimated delivery fees, limit the number of checkouts, optionally keep your chosen offers, and find the lowest complete estimated basket cost.
+8. **Open product pages** when provider links are available. ShopWise never touches third-party carts or checkout.
 
 ### ⚠️ Demo data notice
 
@@ -46,7 +57,7 @@ Architecture: a **modular monolith**. The backend is layered (API → services �
 | [Development roadmap](docs/development-roadmap.md) | Sprints 0–8, setup requirements, Definition of Done |
 | [Technical decisions](docs/technical-decisions.md) | ADR-001 to ADR-022, technology justification, uncertainties |
 
-## Planned repository layout
+## Repository layout
 
 ```text
 shopwise-ai/
@@ -54,10 +65,11 @@ shopwise-ai/
 │                services, domain, ocr, parsing, providers), seed data, tests
 ├── frontend/    Next.js app (app routes, components, hooks, lib, types), e2e tests
 ├── docs/        Planning and design documents
-└── scripts/     Helper scripts (type generation, seeding)
+├── docker/      Deployment and container configuration
+└── bruno/       API request collections
 ```
 
-## Prerequisites (for Sprint 1 onwards)
+## Local development prerequisites
 
 - Git, Python 3.12, Node.js 24
 - [uv](https://docs.astral.sh/uv/)
@@ -118,18 +130,26 @@ On a list, **Compare prices** (`/lists/<id>/compare`) shows, for every item, the
 valid offer with packs needed, purchased and left-over quantity, unit price and total, plus
 all alternatives; each demo shop's basket (complete / partial / unavailable); the cheapest
 combination across shops; and your budget (within / near / over / incomplete). Your own
-offer choices are never overwritten. All totals are **estimated product cost from demo
-prices** and exclude delivery and checkout fees. Rules and measurements:
+offer choices are never overwritten. The standard comparison totals are **estimated product cost from demo
+prices** and exclude delivery and checkout fees; the separate Smart Basket Planner can include assumed delivery fees. Rules and measurements:
 [docs/comparison-evaluation.md](docs/comparison-evaluation.md).
+
+### Smart Basket Planner
+
+In **Compare prices**, the planner computes a minimum-cost complete basket over eligible offers and up to ten shops, including nonnegative, user-entered delivery fees and an optional maximum-checkouts constraint. Valid selected offers are preserved by default. It calculates exact monetary amounts in integer paise and displays the estimated total and budget impact. The result is a read-only scenario: it does not change saved offers, place orders, account for promotions, taxes or minimum-order rules, or fetch real retailer fees.
+
+For example, if a demo rice offer costs ₹108 at DemoMart and another costs ₹109 at SampleBazaar, entering a ₹10 delivery fee for DemoMart can make the ₹109 choice cheaper overall. The planner passed 12 algorithm tests (including 100 reference-oracle scenarios) and 3 UI interaction tests, and the fee/selection behavior was verified on the public deployment.
+
+**Release evidence:** [PR #4](https://github.com/nandiniK7/shopwise-ai/pull/4) · [Main CI](https://github.com/nandiniK7/shopwise-ai/actions/runs/50737233303) · [Production smoke](https://github.com/nandiniK7/shopwise-ai/actions/runs/50737233281)
 
 ## Roadmap
 
 | Version | Focus |
 |---|---|
-| **V1 (MVP)** | Lists, OCR with a correction step, rule-based parsing and matching, unit-price comparison, budget |
-| V2 | Language-model-assisted parsing, embeddings and `pgvector` semantic matching, recommendations |
-| V3 | Verified official provider integrations, price history and alerts |
-| V4 | Budget optimization, intelligent substitutions, an agentic shopping assistant |
+| **V1 (deployed MVP)** | Lists, OCR with a correction step (live upload verification pending), rule-based parsing and matching, unit-price comparison, budget and delivery-fee-aware basket optimization |
+| V2 (planned) | Improve mobile navigation and session reliability; language-model-assisted parsing, embeddings and `pgvector` semantic matching, recommendations |
+| V3 (planned) | Authorized official provider integrations, price history and alerts |
+| V4 (planned) | Advanced budget optimization, intelligent substitutions, an agentic shopping assistant |
 
 ## Principles
 
