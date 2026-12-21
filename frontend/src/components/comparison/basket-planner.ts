@@ -52,9 +52,9 @@ export function parsePaise(value: string): bigint | null {
 export function formatPaise(value: bigint): string {
   const sign = value < ZERO ? "-" : "";
   const absolute = value < ZERO ? -value : value;
-  return `${sign}₹${(absolute / HUNDRED).toLocaleString("en-IN")}.${(
-    absolute % HUNDRED
-  ).toString().padStart(2, "0")}`;
+  return `${sign}₹${(absolute / HUNDRED).toLocaleString("en-IN")}.${(absolute % HUNDRED)
+    .toString()
+    .padStart(2, "0")}`;
 }
 
 function compareLines(a: PlannerLine, b: PlannerLine): number {
@@ -104,9 +104,9 @@ export function optimizeBasket(
   const missing = choices.filter(({ lines }) => lines.length === 0).map(({ item }) => item.name);
   if (missing.length) return { status: "unresolved", names: missing };
 
-  const stores = [...new Set(choices.flatMap(({ lines }) => lines.map(
-    ({ offer }) => offer.provider.code,
-  )))].sort();
+  const stores = [
+    ...new Set(choices.flatMap(({ lines }) => lines.map(({ offer }) => offer.provider.code))),
+  ].sort();
   if (stores.length > MAX_PROVIDERS) return { status: "unsupported" };
   if (stores.some((code) => !feesByStore.has(code) || feesByStore.get(code)! < ZERO))
     return { status: "invalid-fees" };
@@ -129,11 +129,7 @@ export function optimizeBasket(
     const fees = used.reduce((sum, code) => sum + feesByStore.get(code)!, ZERO);
     const total = subtotal + fees;
     const plan = { lines, stores: used, subtotal, fees, total };
-    if (
-      !best ||
-      total < best.total ||
-      (total === best.total && used.length < best.stores.length)
-    ) {
+    if (!best || total < best.total || (total === best.total && used.length < best.stores.length)) {
       best = plan;
     }
   }
