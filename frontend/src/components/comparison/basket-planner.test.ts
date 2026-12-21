@@ -29,8 +29,19 @@ function offer(
   };
 }
 
-function item(id: string, options: PlannerOffer[], overrides: Partial<PlannerItem> = {}): PlannerItem {
-  return { item_id: id, name: id, status: "priced", selected_offer_id: null, options, ...overrides };
+function item(
+  id: string,
+  options: PlannerOffer[],
+  overrides: Partial<PlannerItem> = {},
+): PlannerItem {
+  return {
+    item_id: id,
+    name: id,
+    status: "priced",
+    selected_offer_id: null,
+    options,
+    ...overrides,
+  };
 }
 
 function fees(a = 0, b = 0, c = 0) {
@@ -91,11 +102,9 @@ test("fees are charged only to stores actually used", () => {
 
 test("valid user selection is preserved, including an explicitly chosen alternative", () => {
   const list = [
-    item(
-      "rice",
-      [offer("cheap", "a", "10"), offer("selected", "b", "19", { eligible: false })],
-      { selected_offer_id: "selected" },
-    ),
+    item("rice", [offer("cheap", "a", "10"), offer("selected", "b", "19", { eligible: false })], {
+      selected_offer_id: "selected",
+    }),
   ];
   const locked = optimizeBasket(list, fees(), 3, true);
   const unlocked = optimizeBasket(list, fees(), 3, false);
@@ -155,12 +164,15 @@ test("invalid fees and excessive provider counts are rejected", () => {
 test("matches a brute-force assignment oracle across varied costs and fee scenarios", () => {
   for (let seed = 0; seed < 100; seed += 1) {
     const generated = Array.from({ length: 4 }, (_, i) =>
-      item(String(i), ["a", "b", "c"].map((store, j) =>
-        offer(`${i}-${store}`, store, String(1 + ((seed * (j + 3) + i * 7 + j * 11) % 25))),
-      )),
+      item(
+        String(i),
+        ["a", "b", "c"].map((store, j) =>
+          offer(`${i}-${store}`, store, String(1 + ((seed * (j + 3) + i * 7 + j * 11) % 25))),
+        ),
+      ),
     );
-    const charges = fees(seed % 9 * 100, seed % 5 * 100, seed % 7 * 100);
-    const limit = seed % 3 + 1;
+    const charges = fees((seed % 9) * 100, (seed % 5) * 100, (seed % 7) * 100);
+    const limit = (seed % 3) + 1;
     let expected: bigint | undefined;
     for (const a of generated[0].options)
       for (const b of generated[1].options)
